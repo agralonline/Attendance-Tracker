@@ -1,0 +1,101 @@
+* { box-sizing: border-box; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #fff;
+  color: #111;
+  margin: 0;
+  padding: 24px 20px 60px;
+}
+.wrap { max-width: 480px; margin: 0 auto; }
+h1 { font-size: 2rem; margin-bottom: 4px; }
+h2 { font-size: 1.4rem; }
+p { font-size: 1.05rem; }
+.hidden { display: none !important; }
+
+.pin-dots {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+.pin-dots span {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #ddd;
+  display: inline-block;
+}
+.pin-dots span.filled { background: #333; }
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 340px;
+}
+.key {
+  padding: 18px 0;
+  font-size: 1.3rem;
+  border: none;
+  border-radius: 10px;
+  background: #f0f0ee;
+  cursor: pointer;
+}
+.key:active { background: #ddd; }
+
+.error { color: #c0392b; font-weight: bold; }
+.msg { color: #1a7a3c; font-weight: bold; }
+
+.link, .link-btn {
+  display: inline-block;
+  margin-top: 24px;
+  color: #4b3f8f;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.big-btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+.big-btn.secondary { background: #666; }
+.big-btn.danger { background: #c0392b; }
+.big-btn:active { opacity: 0.85; }
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.time-grid button {
+  padding: 14px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.time-grid button.selected { background: #111; color: #fff; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+textarea { min-height: 70px; }

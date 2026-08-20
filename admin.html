@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <div id="loginScreen">
+    <h1>Admin Login</h1>
+    <p>Sign in to manage staff</p>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button id="loginBtn" class="big-btn">Sign In</button>
+    <p id="loginError" class="error"></p>
+    <a href="index.html" class="link">← Staff check-in</a>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="admin-header">
+      <h1>Admin Dashboard</h1>
+      <button id="signOutBtn" class="link-btn">Sign out</button>
+    </div>
+
+    <div id="todayWidget" class="widget">
+      <h3>Today's status</h3>
+      <div class="widget-row">
+        <span class="stat"><b id="presentCount">0</b>Present</span>
+        <span class="stat"><b id="lateCount">0</b>Late</span>
+        <span class="stat"><b id="absentCount">0</b>Absent</span>
+      </div>
+    </div>
+
+    <div class="admin-actions">
+      <button id="addEmployeeBtn" class="big-btn">+ Add Employee</button>
+      <input type="text" id="searchEmployee" placeholder="Search employees...">
+    </div>
+
+    <div id="employeeList" class="employee-list"></div>
+  </div>
+
+  <!-- Add/Edit Employee Modal -->
+  <div id="empModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="empModalTitle">Add Employee</h3>
+      <input type="hidden" id="empId">
+      <input type="text" id="empName" placeholder="Full name">
+      <input type="text" id="empPin" placeholder="PIN (4 digits)" maxlength="6">
+      <input type="text" id="empMobile" placeholder="Mobile (optional)">
+      <input type="text" id="empAddress" placeholder="Address (optional)">
+      <input type="text" id="empDesignation" placeholder="Designation (optional)">
+      <input type="number" id="empDutyHours" placeholder="Duty hours/day (optional)">
+      <input type="number" id="empRate" placeholder="Hourly rate (optional)">
+      <input type="number" id="empOtRate" placeholder="Overtime hourly rate (optional)">
+      <div class="modal-actions">
+        <button id="saveEmpBtn" class="big-btn">Save</button>
+        <button id="cancelEmpBtn" class="link-btn">Cancel</button>
+      </div>
+      <p id="empError" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Delete confirm modal -->
+  <div id="deleteModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Confirm delete</h3>
+      <p id="deleteEmpName"></p>
+      <p>Re-enter your admin password to confirm:</p>
+      <input type="password" id="deleteConfirmPassword" placeholder="Password">
+      <div class="modal-actions">
+        <button id="confirmDeleteBtn" class="big-btn danger">Delete</button>
+        <button id="cancelDeleteBtn" class="link-btn">Cancel</button>
+      </div>
+      <p id="deleteError" class="error"></p>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
