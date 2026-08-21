@@ -38,7 +38,7 @@ function tryLogin() {
   db.collection('employees').where('pin', '==', pin).where('active', '==', true).limit(1).get()
     .then(snap => {
       if (snap.empty) {
-        pinError.textContent = "PIN not recognized.";
+        pinError.textContent = t('pin_not_recognized');
         pin = "";
         renderDots();
         return;
@@ -60,7 +60,7 @@ function todayStr() {
 function showActionScreen() {
   document.getElementById('pinScreen').classList.add('hidden');
   document.getElementById('actionScreen').classList.remove('hidden');
-  document.getElementById('welcomeName').textContent = "Hi, " + currentEmployee.name;
+  document.getElementById('welcomeName').textContent = t('hi_name', { name: currentEmployee.name });
   refreshStatus();
 }
 
@@ -75,16 +75,18 @@ function refreshStatus() {
     const checkOutBtn = document.getElementById('checkOutBtn');
 
     if (data.leave) {
-      statusLine.textContent = "Marked as leave today: " + data.leave.type;
-      checkInBtn.classList.add('hidden');
+      statusLine.textContent = t('marked_leave', { type: data.leave.type });
+      checkInBtn.classList.remove('hidden');
+      checkInBtn.textContent = t('actually_check_in');
       checkOutBtn.classList.add('hidden');
     } else if (last && !last.out) {
-      statusLine.textContent = "Checked in at " + last.in + ". Not checked out yet.";
+      statusLine.textContent = t('checked_in_at', { time: last.in });
       checkInBtn.classList.add('hidden');
       checkOutBtn.classList.remove('hidden');
     } else {
-      statusLine.textContent = entries.length ? "Last session ended at " + last.out + "." : "Not checked in yet today.";
+      statusLine.textContent = entries.length ? t('last_session_ended', { time: last.out }) : t('not_checked_in');
       checkInBtn.classList.remove('hidden');
+      checkInBtn.textContent = t('check_in');
       checkOutBtn.classList.add('hidden');
     }
   });
@@ -101,10 +103,6 @@ function buildTimeOptions() {
   const now = new Date();
   const options = [];
   options.push({ label: "Now (" + nowHHMM() + ")", value: nowHHMM() });
-  if (pendingAction === 'out' && currentEmployee.dutyHours) {
-    // suggest scheduled end based on duty hours if available (rough)
-  }
-  // quick offsets
   [-15, -10, -5, 5, 10, 15].forEach(offset => {
     const d = new Date(now.getTime() + offset * 60000);
     const label = String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0');
@@ -120,6 +118,7 @@ function buildTimeOptions() {
     });
     grid.appendChild(b);
   });
+  document.getElementById('manualTimeInput').value = "";
 }
 
 document.getElementById('checkInBtn').addEventListener('click', () => {
@@ -152,16 +151,26 @@ function submitTime(time) {
         entries[entries.length-1].out = time;
       }
     }
-    data.entries = entries;
-    ref.set(data, { merge: true }).then(() => {
+    ref.set({
+      employeeId: currentEmployee.id,
+      date: date,
+      entries: entries,
+      leave: firebase.firestore.FieldValue.delete()
+    }, { merge: true }).then(() => {
       document.getElementById('timePicker').classList.add('hidden');
       document.getElementById('mainActions').classList.remove('hidden');
-      document.getElementById('actionMsg').textContent = "Saved!";
+      document.getElementById('actionMsg').textContent = t('saved');
       setTimeout(() => document.getElementById('actionMsg').textContent = "", 2000);
       refreshStatus();
     });
   });
 }
+
+document.getElementById('manualTimeSubmit').addEventListener('click', () => {
+  const val = document.getElementById('manualTimeInput').value;
+  if (!val) return;
+  submitTime(val);
+});
 
 document.getElementById('leaveBtn').addEventListener('click', () => {
   document.getElementById('mainActions').classList.add('hidden');
@@ -183,7 +192,7 @@ document.getElementById('submitLeave').addEventListener('click', () => {
   }, { merge: true }).then(() => {
     document.getElementById('leavePanel').classList.add('hidden');
     document.getElementById('mainActions').classList.remove('hidden');
-    document.getElementById('actionMsg').textContent = "Leave marked!";
+    document.getElementById('actionMsg').textContent = t('leave_marked');
     setTimeout(() => document.getElementById('actionMsg').textContent = "", 2000);
     refreshStatus();
   });
@@ -196,3 +205,64 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   document.getElementById('actionScreen').classList.add('hidden');
   document.getElementById('pinScreen').classList.remove('hidden');
 });
+
+// ---- MY MONTH (employee self read-only view) ----
+function hoursBetweenTimes(inT, outT) {
+  if (!inT || !outT) return 0;
+  const [ih, im] = inT.split(':').map(Number);
+  const [oh, om] = outT.split(':').map(Number);
+  let diff = (oh * 60 + om) - (ih * 60 + im);
+  if (diff < 0) diff += 24 * 60;
+  return diff / 60;
+}
+
+document.getElementById('myMonthBtn').addEventListener('click', () => {
+  document.getElementById('mainActions').classList.add('hidden');
+  document.getElementById('myMonthPanel').classList.remove('hidden');
+  loadMyMonth();
+});
+document.getElementById('closeMyMonth').addEventListener('click', () => {
+  document.getElementById('myMonthPanel').classList.add('hidden');
+  document.getElementById('mainActions').classList.remove('hidden');
+});
+
+function loadMyMonth() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const from = y + "-" + String(m+1).padStart(2,'0') + "-01";
+  const lastDay = new Date(y, m+1, 0).getDate();
+  const to = y + "-" + String(m+1).padStart(2,'0') + "-" + String(lastDay).padStart(2,'0');
+  document.getElementById('myMonthLabel').textContent = now.toLocaleString(currentLang === 'it' ? 'it-IT' : 'en-US', { month: 'long', year: 'numeric' });
+
+  db.collection('attendance')
+    .where('employeeId', '==', currentEmployee.id)
+    .where('date', '>=', from).where('date', '<=', to)
+    .get().then(snap => {
+      let rows = [];
+      let totalHours = 0, leaveDays = 0, presentDays = 0;
+      snap.forEach(doc => {
+        const data = doc.data();
+        if (data.leave) {
+          leaveDays++;
+          rows.push({ date: data.date, in: '-', out: '-', hours: 0, note: t('marked_leave', { type: data.leave.type }) });
+          return;
+        }
+        (data.entries || []).forEach(e => {
+          const h = hoursBetweenTimes(e.in, e.out);
+          totalHours += h;
+          rows.push({ date: data.date, in: e.in || '-', out: e.out || (e.in ? t('not_out_yet') : '-'), hours: h });
+        });
+        if ((data.entries || []).length) presentDays++;
+      });
+      rows.sort((a,b) => a.date.localeCompare(b.date));
+      document.getElementById('myMonthSummary').innerHTML =
+        `<span><b>${totalHours.toFixed(1)}h</b> ${t('total_hours')}</span><span><b>${presentDays}</b> ${t('days_present')}</span><span><b>${leaveDays}</b> ${t('leave_days')}</span>`;
+      const tbody = document.querySelector('#myMonthTable tbody');
+      tbody.innerHTML = rows.map(r => `<tr><td>${r.date}</td><td>${r.in}</td><td>${r.out}</td><td>${r.hours ? r.hours.toFixed(2) : (r.note || '-')}</td></tr>`).join('')
+        || `<tr><td colspan="4">${t('no_records_month')}</td></tr>`;
+    });
+}
+
+window.onLangChange = function() {
+  if (currentEmployee) refreshStatus();
+};

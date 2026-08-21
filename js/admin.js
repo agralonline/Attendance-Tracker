@@ -72,7 +72,7 @@ function loadEmployees() {
 function renderEmployees(list) {
   const container = document.getElementById('employeeList');
   container.innerHTML = "";
-  if (!list.length) { container.innerHTML = "<p>No employees yet.</p>"; return; }
+  if (!list.length) { container.innerHTML = `<p>${t("no_employees_yet")}</p>`; return; }
   list.forEach(emp => {
     const card = document.createElement('div');
     card.className = 'emp-card';
@@ -82,8 +82,8 @@ function renderEmployees(list) {
         <span class="meta">${escapeHtml(emp.designation || '')} ${emp.hourlyRate ? '· €' + emp.hourlyRate + '/hr' : ''} ${emp.shiftStart ? '· shift ' + emp.shiftStart : ''}</span>
       </div>
       <div class="emp-actions">
-        <button data-edit="${emp.id}">Edit</button>
-        <button data-del="${emp.id}" class="danger-txt">Delete</button>
+        <button data-edit="${emp.id}">${t("edit")}</button>
+        <button data-del="${emp.id}" class="danger-txt">${t("delete")}</button>
       </div>
     `;
     container.appendChild(card);
@@ -101,7 +101,7 @@ document.getElementById('searchEmployee').addEventListener('input', (e) => {
 const empModal = document.getElementById('empModal');
 
 document.getElementById('addEmployeeBtn').addEventListener('click', () => {
-  document.getElementById('empModalTitle').textContent = "Add Employee";
+  document.getElementById('empModalTitle').textContent = t("add_employee");
   clearEmpForm();
   empModal.classList.remove('hidden');
 });
@@ -115,7 +115,7 @@ function clearEmpForm() {
 function openEditModal(id) {
   const emp = allEmployees.find(e => e.id === id);
   if (!emp) return;
-  document.getElementById('empModalTitle').textContent = "Edit Employee";
+  document.getElementById('empModalTitle').textContent = t("edit") + " " + t("employee");
   document.getElementById('empId').value = emp.id;
   document.getElementById('empName').value = emp.name || "";
   document.getElementById('empPin').value = emp.pin || "";
@@ -135,8 +135,8 @@ document.getElementById('saveEmpBtn').addEventListener('click', () => {
   const name = document.getElementById('empName').value.trim();
   const pinVal = document.getElementById('empPin').value.trim();
   const errEl = document.getElementById('empError');
-  if (!name) { errEl.textContent = "Name is required."; return; }
-  if (!pinVal || pinVal.length < 4) { errEl.textContent = "PIN must be at least 4 digits."; return; }
+  if (!name) { errEl.textContent = t("name_required"); return; }
+  if (!pinVal || pinVal.length < 4) { errEl.textContent = t("pin_min_length"); return; }
 
   const data = {
     name: name,
@@ -154,7 +154,7 @@ document.getElementById('saveEmpBtn').addEventListener('click', () => {
 
   db.collection('employees').where('pin', '==', pinVal).where('active', '==', true).get().then(snap => {
     const conflict = snap.docs.find(d => d.id !== id);
-    if (conflict) { errEl.textContent = "This PIN is already used by another employee."; return; }
+    if (conflict) { errEl.textContent = t("pin_conflict"); return; }
     const ref = id ? db.collection('employees').doc(id) : db.collection('employees').doc();
     ref.set(data, { merge: true }).then(() => {
       empModal.classList.add('hidden');
@@ -178,14 +178,14 @@ document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
   const password = document.getElementById('deleteConfirmPassword').value;
   const errEl = document.getElementById('deleteError');
   const user = auth.currentUser;
-  if (!password) { errEl.textContent = "Enter your password."; return; }
+  if (!password) { errEl.textContent = t("enter_password"); return; }
   const cred = firebase.auth.EmailAuthProvider.credential(user.email, password);
   user.reauthenticateWithCredential(cred).then(() => {
     return db.collection('employees').doc(deleteTargetId).set({ active: false, leftDate: todayStr() }, { merge: true });
   }).then(() => {
     deleteModal.classList.add('hidden');
     loadEmployees().then(loadTodayWidget);
-  }).catch(() => { errEl.textContent = "Incorrect password."; });
+  }).catch(() => { errEl.textContent = t("incorrect_password"); });
 });
 
 // ---- TODAY WIDGET + LOG ----
@@ -198,11 +198,11 @@ function loadTodayWidget() {
     snap.forEach(doc => {
       const data = doc.data();
       const emp = allEmployees.find(e => e.id === data.employeeId);
-      const name = emp ? emp.name : '(former employee)';
+      const name = emp ? emp.name : t('former_employee');
       seen.add(data.employeeId);
       if (data.leave) {
         absent++;
-        rows.push({ name, inT: '-', outT: '-', status: 'Leave: ' + data.leave.type, badge: 'muted' });
+        rows.push({ name, inT: '-', outT: '-', status: t('leave_prefix') + data.leave.type, badge: 'muted' });
         return;
       }
       const entries = data.entries || [];
@@ -210,17 +210,17 @@ function loadTodayWidget() {
         present++;
         const first = entries[0];
         const last = entries[entries.length - 1];
-        let status = 'Present', badge = 'ok';
+        let status = t('status_present'), badge = 'ok';
         if (emp && emp.shiftStart && first.in && minutesFromHHMM(first.in) > minutesFromHHMM(emp.shiftStart)) {
-          status = 'Late'; badge = 'warn'; late++;
+          status = t('status_late'); badge = 'warn'; late++;
         }
-        if (!last.out) { status += ' (still in)'; }
+        if (!last.out) { status += t('status_still_in'); }
         rows.push({ name, empId: data.employeeId, inT: first.in || '-', outT: last.out || '-', status, badge });
       }
     });
     allEmployees.forEach(emp => {
       if (!seen.has(emp.id)) {
-        rows.push({ name: emp.name, empId: emp.id, inT: '-', outT: '-', status: 'Absent', badge: 'danger' });
+        rows.push({ name: emp.name, empId: emp.id, inT: '-', outT: '-', status: t('status_absent'), badge: 'danger' });
       }
     });
     const notSeen = allEmployees.length - seen.size;
@@ -232,7 +232,7 @@ function loadTodayWidget() {
     tbody.innerHTML = rows.map(r => `
       <tr style="cursor:pointer" data-edit-att="${r.empId}"><td>${escapeHtml(r.name)}</td><td>${r.inT}</td><td>${r.outT}</td>
       <td><span class="badge ${r.badge}">${escapeHtml(r.status)}</span></td></tr>
-    `).join('') || '<tr><td colspan="4">No activity yet today.</td></tr>';
+    `).join('') || `<tr><td colspan="4">${t('no_activity_today')}</td></tr>`;
     tbody.querySelectorAll('[data-edit-att]').forEach(tr => {
       tr.addEventListener('click', () => openAttendanceEditor(tr.dataset.editAtt, todayStr()));
     });
@@ -258,7 +258,7 @@ function loadAttendanceIntoEditor(employeeId, dateStr) {
     const data = doc.exists ? doc.data() : { entries: [] };
     renderEntryRows(data.entries || []);
     const log = (data.editHistory || []).map(h => `${h.at} — ${escapeHtml(h.by)}: ${escapeHtml(h.reason)}`).join('<br>');
-    document.getElementById('attEditLog').innerHTML = log ? '<b>Edit history:</b><br>' + log : '';
+    document.getElementById('attEditLog').innerHTML = log ? '<b>' + t('edit_history_label') + '</b><br>' + log : '';
   });
 }
 
@@ -295,7 +295,7 @@ document.getElementById('saveAttBtn').addEventListener('click', () => {
   const dateStr = document.getElementById('attDateInput').value;
   const reason = document.getElementById('attEditReason').value.trim();
   const errEl = document.getElementById('attError');
-  if (!reason) { errEl.textContent = "Reason for edit is required."; return; }
+  if (!reason) { errEl.textContent = t("reason_required"); return; }
 
   const rows = document.querySelectorAll('.att-entry-row');
   const entries = [];

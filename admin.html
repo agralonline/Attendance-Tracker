@@ -1,54 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin — Staff Attendance</title>
+<title>Amministrazione — Presenze Personale</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#0f2a4a">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/admin.css">
+<style>
+.lang-switch { display:flex; gap:6px; justify-content:flex-end; margin-bottom:10px; }
+.lang-btn { border:1px solid var(--line); background:var(--card); color:var(--ink-soft); padding:5px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+.lang-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.footer-credit { text-align:center; font-size:0.75rem; color:var(--ink-soft); margin-top:30px; }
+</style>
 </head>
 <body>
 
 <div class="wrap admin-wrap">
+  <div class="lang-switch">
+    <button class="lang-btn" data-lang="it">IT</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
 
   <div id="loginScreen">
-    <h1>Admin Login</h1>
-    <p>Sign in to manage staff</p>
-    <input type="email" id="loginEmail" placeholder="Email">
-    <input type="password" id="loginPassword" placeholder="Password">
-    <button id="loginBtn" class="big-btn">Sign In</button>
+    <h1 data-i18n="admin_login_title">Accesso Amministratore</h1>
+    <p data-i18n="admin_login_sub">Accedi per gestire il personale</p>
+    <input type="email" id="loginEmail" data-i18n-placeholder="email" placeholder="Email">
+    <input type="password" id="loginPassword" data-i18n-placeholder="password" placeholder="Password">
+    <button id="loginBtn" class="big-btn" data-i18n="sign_in">Accedi</button>
     <p id="loginError" class="error"></p>
-    <a href="index.html" class="link">← Staff check-in</a>
+    <a href="index.html" class="link" data-i18n="staff_checkin_link">← Registrazione personale</a>
   </div>
 
   <div id="dashboard" class="hidden">
     <div class="admin-header">
-      <h1>Admin Dashboard</h1>
-      <button id="signOutBtn" class="link-btn">Sign out</button>
+      <h1 data-i18n="admin_dashboard">Pannello Amministrazione</h1>
+      <button id="signOutBtn" class="link-btn" data-i18n="sign_out">Esci</button>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="home">Dashboard</button>
-      <button class="tab-btn" data-tab="employees">Employees</button>
-      <button class="tab-btn" data-tab="reports">Reports</button>
-      <button class="tab-btn" data-tab="payroll">Payroll</button>
+      <button class="tab-btn active" data-tab="home" data-i18n="tab_dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="employees" data-i18n="tab_employees">Dipendenti</button>
+      <button class="tab-btn" data-tab="reports" data-i18n="tab_reports">Report</button>
+      <button class="tab-btn" data-tab="payroll" data-i18n="tab_payroll">Stipendi</button>
     </div>
 
     <!-- HOME TAB -->
     <div id="tab-home" class="tab-panel">
       <div class="widget-row">
-        <div class="stat-card"><b id="presentCount">0</b><span>Present today</span></div>
-        <div class="stat-card"><b id="lateCount">0</b><span>Late today</span></div>
-        <div class="stat-card"><b id="absentCount">0</b><span>Absent today</span></div>
+        <div class="stat-card"><b id="presentCount">0</b><span data-i18n="present_today">Presenti oggi</span></div>
+        <div class="stat-card"><b id="lateCount">0</b><span data-i18n="late_today">In ritardo oggi</span></div>
+        <div class="stat-card"><b id="absentCount">0</b><span data-i18n="absent_today">Assenti oggi</span></div>
       </div>
-      <h3>Today's log</h3>
-      <p style="margin-top:-8px;font-size:0.82rem;">Tap a row to correct a missed check-in/out.</p>
+      <h3 data-i18n="today_log">Registro di oggi</h3>
+      <p style="margin-top:-8px;font-size:0.82rem;" data-i18n="tap_to_correct">Tocca una riga per correggere entrata/uscita mancante.</p>
       <div class="table-wrap">
         <table class="report-table" id="todayLogTable">
-          <thead><tr><th>Employee</th><th>In</th><th>Out</th><th>Status</th></tr></thead>
+          <thead><tr>
+            <th data-i18n="th_employee">Dipendente</th><th data-i18n="th_in">Entrata</th><th data-i18n="th_out">Uscita</th><th data-i18n="th_status">Stato</th>
+          </tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -57,8 +69,8 @@
     <!-- EMPLOYEES TAB -->
     <div id="tab-employees" class="tab-panel hidden">
       <div class="admin-actions">
-        <button id="addEmployeeBtn" class="big-btn">+ Add Employee</button>
-        <input type="text" id="searchEmployee" placeholder="Search employees...">
+        <button id="addEmployeeBtn" class="big-btn" data-i18n="add_employee">+ Aggiungi Dipendente</button>
+        <input type="text" id="searchEmployee" data-i18n-placeholder="search_employees" placeholder="Cerca dipendenti...">
       </div>
       <div id="employeeList" class="employee-list"></div>
     </div>
@@ -66,57 +78,61 @@
     <!-- REPORTS TAB -->
     <div id="tab-reports" class="tab-panel hidden">
       <div class="range-chips">
-        <button class="chip" data-range="today">Today</button>
-        <button class="chip" data-range="week">This Week</button>
-        <button class="chip" data-range="month">This Month</button>
-        <button class="chip" data-range="year">This Year</button>
-        <button class="chip" data-range="custom">Custom</button>
+        <button class="chip" data-range="today" data-i18n="today">Oggi</button>
+        <button class="chip" data-range="week" data-i18n="this_week">Questa Settimana</button>
+        <button class="chip" data-range="month" data-i18n="this_month">Questo Mese</button>
+        <button class="chip" data-range="year" data-i18n="this_year">Quest'Anno</button>
+        <button class="chip" data-range="custom" data-i18n="custom">Personalizzato</button>
       </div>
       <div class="filters" id="customRangeFields">
         <div class="field">
-          <label>From</label>
+          <label data-i18n="from">Da</label>
           <input type="date" id="repFrom">
         </div>
         <div class="field">
-          <label>To</label>
+          <label data-i18n="to">A</label>
           <input type="date" id="repTo">
         </div>
-        <button id="runReportBtn" class="big-btn accent">Run report</button>
+        <button id="runReportBtn" class="big-btn accent" data-i18n="run_report">Esegui report</button>
       </div>
       <div>
-        <label>Employees (leave all unchecked = everyone)</label>
+        <label data-i18n="employees_filter_hint">Dipendenti (lascia tutto deselezionato = tutti)</label>
         <div id="empSelectList" class="emp-select-list"></div>
       </div>
 
       <div id="reportSummary" class="widget-row"></div>
       <div class="table-wrap">
         <table class="report-table" id="reportTable">
-          <thead><tr><th>Employee</th><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr></thead>
+          <thead><tr>
+            <th data-i18n="th_employee">Dipendente</th><th data-i18n="th_date">Data</th><th data-i18n="th_in">Entrata</th><th data-i18n="th_out">Uscita</th><th data-i18n="th_hours">Ore</th><th data-i18n="th_status">Stato</th>
+          </tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <button id="exportCsvBtn" class="big-btn outline" style="margin-top:14px;max-width:220px;">Export CSV</button>
+      <button id="exportCsvBtn" class="big-btn outline" style="margin-top:14px;max-width:220px;" data-i18n="export_csv">Esporta CSV</button>
     </div>
 
     <!-- PAYROLL TAB -->
     <div id="tab-payroll" class="tab-panel hidden">
       <div class="filters">
         <div class="field">
-          <label>Month</label>
+          <label data-i18n="month">Mese</label>
           <input type="month" id="payMonth">
         </div>
         <div class="field">
-          <label>Employee</label>
+          <label data-i18n="employee">Dipendente</label>
           <select id="payEmployee"></select>
         </div>
-        <button id="calcPayBtn" class="big-btn accent">Calculate</button>
+        <button id="calcPayBtn" class="big-btn accent" data-i18n="calculate">Calcola</button>
       </div>
       <div id="payslipArea"></div>
 
-      <div class="section-title"><h3>Saved payslips</h3></div>
+      <div class="section-title"><h3 data-i18n="saved_payslips">Buste paga salvate</h3></div>
       <div class="table-wrap">
         <table class="report-table" id="payHistoryTable">
-          <thead><tr><th>Employee</th><th>Month</th><th>Hours</th><th>OT</th><th>Total</th><th></th></tr></thead>
+          <thead><tr>
+            <th data-i18n="th_employee">Dipendente</th><th data-i18n="month">Mese</th><th data-i18n="th_hours">Ore</th><th data-i18n="th_ot">Straord.</th><th data-i18n="th_total">Totale</th><th></th>
+          </tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -127,29 +143,29 @@
   <!-- Add/Edit Employee Modal -->
   <div id="empModal" class="modal hidden">
     <div class="modal-box">
-      <h3 id="empModalTitle">Add Employee</h3>
+      <h3 id="empModalTitle" data-i18n="add_employee">Aggiungi Dipendente</h3>
       <input type="hidden" id="empId">
-      <label>Full name</label>
-      <input type="text" id="empName" placeholder="Full name">
-      <label>PIN (4-6 digits)</label>
+      <label>Nome completo</label>
+      <input type="text" id="empName" placeholder="Nome completo">
+      <label>PIN (4-6 cifre)</label>
       <input type="text" id="empPin" placeholder="PIN" maxlength="6">
-      <label>Mobile</label>
-      <input type="text" id="empMobile" placeholder="Optional">
-      <label>Address</label>
-      <input type="text" id="empAddress" placeholder="Optional">
-      <label>Designation</label>
-      <input type="text" id="empDesignation" placeholder="Optional">
-      <label>Shift start (for late tracking)</label>
+      <label>Cellulare</label>
+      <input type="text" id="empMobile" placeholder="Opzionale">
+      <label>Indirizzo</label>
+      <input type="text" id="empAddress" placeholder="Opzionale">
+      <label>Mansione</label>
+      <input type="text" id="empDesignation" placeholder="Opzionale">
+      <label>Inizio turno (per rilevare ritardi)</label>
       <input type="time" id="empShiftStart">
-      <label>Duty hours / day</label>
-      <input type="number" id="empDutyHours" placeholder="e.g. 8">
-      <label>Hourly rate</label>
-      <input type="number" id="empRate" placeholder="e.g. 10">
-      <label>Overtime hourly rate</label>
-      <input type="number" id="empOtRate" placeholder="e.g. 15">
+      <label>Ore di lavoro / giorno</label>
+      <input type="number" id="empDutyHours" placeholder="es. 8">
+      <label>Tariffa oraria</label>
+      <input type="number" id="empRate" placeholder="es. 10">
+      <label>Tariffa oraria straordinario</label>
+      <input type="number" id="empOtRate" placeholder="es. 15">
       <div class="modal-actions">
-        <button id="saveEmpBtn" class="big-btn">Save</button>
-        <button id="cancelEmpBtn" class="link-btn">Cancel</button>
+        <button id="saveEmpBtn" class="big-btn" data-i18n="submit">Salva</button>
+        <button id="cancelEmpBtn" class="link-btn" data-i18n="cancel">Annulla</button>
       </div>
       <p id="empError" class="error"></p>
     </div>
@@ -158,13 +174,13 @@
   <!-- Delete confirm modal -->
   <div id="deleteModal" class="modal hidden">
     <div class="modal-box">
-      <h3>Confirm delete</h3>
+      <h3 data-i18n="confirm_delete_title">Conferma eliminazione</h3>
       <p id="deleteEmpName"></p>
-      <p>Employee will be marked inactive — their history and payslips stay saved forever. Re-enter your password to confirm:</p>
+      <p>Il dipendente verrà segnato come inattivo — storico e buste paga restano salvati per sempre. Reinserisci la password per confermare:</p>
       <input type="password" id="deleteConfirmPassword" placeholder="Password">
       <div class="modal-actions">
-        <button id="confirmDeleteBtn" class="big-btn danger">Delete</button>
-        <button id="cancelDeleteBtn" class="link-btn">Cancel</button>
+        <button id="confirmDeleteBtn" class="big-btn danger" data-i18n="delete">Elimina</button>
+        <button id="cancelDeleteBtn" class="link-btn" data-i18n="cancel">Annulla</button>
       </div>
       <p id="deleteError" class="error"></p>
     </div>
@@ -173,24 +189,25 @@
   <!-- Edit attendance modal -->
   <div id="attModal" class="modal hidden">
     <div class="modal-box">
-      <h3>Edit attendance</h3>
+      <h3>Modifica presenza</h3>
       <input type="hidden" id="attEmpId">
       <input type="hidden" id="attDate">
-      <label>Date</label>
+      <label data-i18n="th_date">Data</label>
       <input type="date" id="attDateInput">
       <div id="attEntries"></div>
-      <button id="addEntryRowBtn" class="link-btn">+ Add in/out pair</button>
-      <label style="margin-top:14px;">Reason for edit (required)</label>
-      <textarea id="attEditReason" placeholder="e.g. Employee forgot to check out, corrected per manager confirmation"></textarea>
+      <button id="addEntryRowBtn" class="link-btn">+ Aggiungi entrata/uscita</button>
+      <label style="margin-top:14px;">Motivo della modifica (obbligatorio)</label>
+      <textarea id="attEditReason" placeholder="es. Il dipendente ha dimenticato di timbrare l'uscita, corretto con conferma del responsabile"></textarea>
       <div class="modal-actions">
-        <button id="saveAttBtn" class="big-btn">Save</button>
-        <button id="cancelAttBtn" class="link-btn">Cancel</button>
+        <button id="saveAttBtn" class="big-btn" data-i18n="submit">Salva</button>
+        <button id="cancelAttBtn" class="link-btn" data-i18n="cancel">Annulla</button>
       </div>
       <p id="attError" class="error"></p>
       <div id="attEditLog" class="edit-log"></div>
     </div>
   </div>
 
+  <div class="footer-credit" data-i18n="footer_credit">Realizzato da AgralOnline</div>
 </div>
 
 <div id="printArea" style="display:none;"></div>
@@ -199,6 +216,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/reports.js"></script>
 <script src="js/payroll.js"></script>

@@ -58,16 +58,16 @@ function renderPayslip(p) {
   area.innerHTML = `
     <div class="payslip-preview" id="payslipBox">
       <h3>${escapeHtml(p.empName)} — ${p.month}</h3>
-      <div class="pr"><span>Work days</span><span>${p.workDays}</span></div>
-      <div class="pr"><span>Leave days</span><span>${p.leaveDays}</span></div>
-      <div class="pr"><span>Total hours</span><span>${p.totalHours.toFixed(2)}</span></div>
-      <div class="pr"><span>Regular hours (€${p.rate}/hr)</span><span>${p.regularHours.toFixed(2)} = €${p.baseAmount.toFixed(2)}</span></div>
-      <div class="pr"><span>Overtime hours (€${p.otRate}/hr)</span><span>${p.otHours.toFixed(2)} = €${p.otAmount.toFixed(2)}</span></div>
-      <div class="pr total"><span>Total salary</span><span>€${p.totalAmount.toFixed(2)}</span></div>
+      <div class="pr"><span>${t('work_days')}</span><span>${p.workDays}</span></div>
+      <div class="pr"><span>${t('leave_days_label')}</span><span>${p.leaveDays}</span></div>
+      <div class="pr"><span>${t('total_hours_label')}</span><span>${p.totalHours.toFixed(2)}</span></div>
+      <div class="pr"><span>${t('regular_hours_label')} (€${p.rate}/hr)</span><span>${p.regularHours.toFixed(2)} = €${p.baseAmount.toFixed(2)}</span></div>
+      <div class="pr"><span>${t('overtime_hours_label')} (€${p.otRate}/hr)</span><span>${p.otHours.toFixed(2)} = €${p.otAmount.toFixed(2)}</span></div>
+      <div class="pr total"><span>${t('total_salary')}</span><span>€${p.totalAmount.toFixed(2)}</span></div>
     </div>
     <div style="display:flex;gap:10px;margin-top:14px;">
-      <button id="savePayslipBtn" class="big-btn accent" style="width:auto;">Save payslip (permanent)</button>
-      <button id="printPayslipBtn" class="big-btn outline" style="width:auto;">Print / PDF</button>
+      <button id="savePayslipBtn" class="big-btn accent" style="width:auto;">${t('save_payslip')}</button>
+      <button id="printPayslipBtn" class="big-btn outline" style="width:auto;">${t('print_pdf')}</button>
     </div>
     <p id="payslipMsg" class="msg"></p>
   `;
@@ -94,7 +94,7 @@ function savePayslip(p) {
     generatedBy: auth.currentUser.email,
     generatedAt: new Date().toLocaleString()
   }, { merge: true }).then(() => {
-    document.getElementById('payslipMsg').textContent = "Saved permanently.";
+    document.getElementById('payslipMsg').textContent = t('saved_permanently');
     loadPayHistory();
   });
 }
@@ -116,9 +116,9 @@ function loadPayHistory() {
         <td>${escapeHtml(d.employeeName)}</td><td>${d.month}</td>
         <td>${d.totalHours.toFixed(1)}</td><td>${d.otHours.toFixed(1)}</td>
         <td>€${d.totalAmount.toFixed(2)}</td>
-        <td><button class="link-btn" data-reprint="${doc.id}">View</button></td>
+        <td><button class="link-btn" data-reprint="${doc.id}">${t('view')}</button></td>
       </tr>`;
-    }).join('') || '<tr><td colspan="6">No payslips saved yet.</td></tr>';
+    }).join('') || `<tr><td colspan="6">${t('no_payslips_saved')}</td></tr>`;
 
     tbody.querySelectorAll('[data-reprint]').forEach(btn => {
       btn.addEventListener('click', () => {

@@ -1,24 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>Staff Check-In</title>
+<title>Registrazione Personale</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#0f2a4a">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/style.css">
+<style>
+.lang-switch { display:flex; gap:6px; justify-content:flex-end; margin-bottom:10px; }
+.lang-btn { border:1px solid var(--line); background:var(--card); color:var(--ink-soft); padding:5px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+.lang-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.footer-credit { text-align:center; font-size:0.75rem; color:var(--ink-soft); margin-top:30px; }
+</style>
 </head>
 <body>
 
 <div class="wrap">
-  <h1>Staff Check-In</h1>
-  <p id="offlineNote" class="hidden" style="color:#b8860b;font-weight:600;">You're offline — this will sync once you're back online.</p>
+  <div class="lang-switch">
+    <button class="lang-btn" data-lang="it">IT</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+
+  <h1 data-i18n="staff_checkin_title">Registrazione Personale</h1>
+  <p id="offlineNote" class="hidden" style="color:#b8860b;font-weight:600;" data-i18n="offline_note"></p>
 
   <div id="pinScreen">
-    <p>Enter your PIN</p>
+    <p data-i18n="enter_pin">Inserisci il tuo PIN</p>
     <div id="pinDots" class="pin-dots"></div>
     <div class="keypad">
       <button class="key" data-k="1">1</button>
@@ -30,12 +41,12 @@
       <button class="key" data-k="7">7</button>
       <button class="key" data-k="8">8</button>
       <button class="key" data-k="9">9</button>
-      <button class="key" id="clearKey">Clear</button>
+      <button class="key" id="clearKey" data-i18n="clear">Cancella</button>
       <button class="key" data-k="0">0</button>
       <button class="key" id="backKey">⌫</button>
     </div>
     <p id="pinError" class="error"></p>
-    <a href="admin.html" class="link">Admin login →</a>
+    <a href="admin.html" class="link" data-i18n="admin_login_link">Accesso amministratore →</a>
   </div>
 
   <div id="actionScreen" class="hidden">
@@ -45,40 +56,63 @@
     </div>
 
     <div id="mainActions">
-      <button id="checkInBtn" class="big-btn">Check In</button>
-      <button id="checkOutBtn" class="big-btn">Check Out</button>
-      <button id="leaveBtn" class="big-btn secondary">Mark Leave / Day Off</button>
+      <button id="checkInBtn" class="big-btn" data-i18n="check_in">Timbra Entrata</button>
+      <button id="checkOutBtn" class="big-btn" data-i18n="check_out">Timbra Uscita</button>
+      <button id="leaveBtn" class="big-btn secondary" data-i18n="mark_leave">Segna Assenza / Giorno Libero</button>
+      <button id="myMonthBtn" class="big-btn outline" data-i18n="my_month_btn">Le Mie Presenze Questo Mese</button>
+    </div>
+
+    <div id="myMonthPanel" class="hidden card">
+      <h3><span data-i18n="my_attendance_title_prefix">Le mie presenze —</span> <span id="myMonthLabel"></span></h3>
+      <div id="myMonthSummary" style="display:flex;gap:16px;margin-bottom:12px;font-size:0.85rem;color:var(--ink-soft);"></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;" id="myMonthTable">
+          <thead><tr style="text-align:left;color:var(--ink-soft);">
+            <th data-i18n="th_date">Data</th><th data-i18n="th_in">Entrata</th><th data-i18n="th_out">Uscita</th><th data-i18n="th_hours">Ore</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button id="closeMyMonth" class="link-btn" data-i18n="close">Chiudi</button>
     </div>
 
     <div id="timePicker" class="hidden card">
-      <h3>Select time</h3>
+      <h3 data-i18n="select_time">Seleziona l'orario</h3>
       <div id="timeOptions" class="time-grid"></div>
-      <button id="cancelTime" class="link-btn">Cancel</button>
+      <label style="margin-top:10px;" data-i18n="or_enter_exact">Oppure inserisci l'orario esatto</label>
+      <div style="display:flex;gap:8px;">
+        <input type="time" id="manualTimeInput" style="margin-bottom:0;">
+        <button id="manualTimeSubmit" class="big-btn" style="width:auto;margin-bottom:0;padding:13px 18px;" data-i18n="set">Imposta</button>
+      </div>
+      <button id="cancelTime" class="link-btn" data-i18n="cancel">Annulla</button>
     </div>
 
     <div id="leavePanel" class="hidden card">
-      <h3>Leave type</h3>
+      <h3 data-i18n="leave_type">Tipo di assenza</h3>
       <select id="leaveType">
-        <option value="Sick">Sick</option>
-        <option value="Holiday">Holiday</option>
-        <option value="Off">Off</option>
-        <option value="Medical">Medical Leave</option>
-        <option value="Others">Others</option>
+        <option value="Sick" data-i18n="sick">Malattia</option>
+        <option value="Holiday" data-i18n="holiday">Ferie</option>
+        <option value="Off" data-i18n="off">Riposo</option>
+        <option value="Medical" data-i18n="medical">Congedo Medico</option>
+        <option value="Others" data-i18n="others">Altro</option>
       </select>
-      <textarea id="leaveNote" placeholder="Note (optional, required for Others)"></textarea>
-      <button id="submitLeave" class="big-btn">Submit</button>
-      <button id="cancelLeave" class="link-btn">Cancel</button>
+      <textarea id="leaveNote" data-i18n="note_placeholder" placeholder="Nota (opzionale, obbligatoria per Altro)"></textarea>
+      <button id="submitLeave" class="big-btn" data-i18n="submit">Invia</button>
+      <button id="cancelLeave" class="link-btn" data-i18n="cancel">Annulla</button>
     </div>
 
     <p id="actionMsg" class="msg"></p>
-    <button id="logoutBtn" class="link-btn">← Different employee</button>
+    <button id="logoutBtn" class="link-btn" data-i18n="different_employee">← Altro dipendente</button>
   </div>
+
+  <div class="footer-credit" data-i18n="footer_credit">Realizzato da AgralOnline</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 <script>
   if ('serviceWorker' in navigator) {

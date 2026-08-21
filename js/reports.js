@@ -78,16 +78,16 @@ function runReport() {
       const data = doc.data();
       if (selectedEmployeeIds.length && !selectedEmployeeIds.includes(data.employeeId)) return;
       const emp = allEmployees.find(e => e.id === data.employeeId);
-      const name = emp ? emp.name : '(former employee)';
+      const name = emp ? emp.name : t('former_employee');
       if (data.leave) {
-        rows.push({ employeeId: data.employeeId, name, date: data.date, inT: '-', outT: '-', hours: 0, status: 'Leave: ' + data.leave.type });
+        rows.push({ employeeId: data.employeeId, name, date: data.date, inT: '-', outT: '-', hours: 0, status: t('leave_prefix') + data.leave.type });
         return;
       }
       (data.entries || []).forEach(e => {
         const h = e.in && e.out ? hoursBetween(e.in, e.out) : 0;
-        let status = 'OK';
-        if (emp && emp.shiftStart && e.in && minutesFromHHMM(e.in) > minutesFromHHMM(emp.shiftStart)) status = 'Late';
-        if (!e.out) status = 'No checkout';
+        let status = t('status_present');
+        if (emp && emp.shiftStart && e.in && minutesFromHHMM(e.in) > minutesFromHHMM(emp.shiftStart)) status = t('status_late');
+        if (!e.out) status = t('status_no_checkout');
         rows.push({ employeeId: data.employeeId, name, date: data.date, inT: e.in || '-', outT: e.out || '-', hours: h, status });
       });
     });
@@ -105,15 +105,15 @@ function renderReportTable(rows) {
   const tbody = document.querySelector('#reportTable tbody');
   tbody.innerHTML = rows.map(r => {
     let badge = 'ok';
-    if (r.status === 'Late') badge = 'warn';
-    else if (r.status.startsWith('Leave')) badge = 'muted';
-    else if (r.status === 'No checkout') badge = 'danger';
+    if (r.status === t('status_late')) badge = 'warn';
+    else if (r.status.startsWith(t('leave_prefix'))) badge = 'muted';
+    else if (r.status === t('status_no_checkout')) badge = 'danger';
     return `<tr style="cursor:pointer" data-edit-att="${r.employeeId}" data-edit-date="${r.date}">
       <td>${escapeHtml(r.name)}</td><td>${r.date}</td><td>${r.inT}</td><td>${r.outT}</td>
       <td>${r.hours ? r.hours.toFixed(2) : '-'}</td>
       <td><span class="badge ${badge}">${escapeHtml(r.status)}</span></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6">No records in this range.</td></tr>';
+  }).join('') || `<tr><td colspan="6">${t('no_records_range')}</td></tr>`;
   tbody.querySelectorAll('[data-edit-att]').forEach(tr => {
     tr.addEventListener('click', () => openAttendanceEditor(tr.dataset.editAtt, tr.dataset.editDate));
   });
@@ -124,7 +124,7 @@ function renderReportSummary(rows) {
   rows.forEach(r => {
     if (!byEmp[r.name]) byEmp[r.name] = { hours: 0, late: 0, days: new Set() };
     byEmp[r.name].hours += r.hours;
-    if (r.status === 'Late') byEmp[r.name].late++;
+    if (r.status === t('status_late')) byEmp[r.name].late++;
     if (r.hours > 0) byEmp[r.name].days.add(r.date);
   });
   const wrap = document.getElementById('reportSummary');
