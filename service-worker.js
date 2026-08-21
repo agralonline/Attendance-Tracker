@@ -1,10 +1,11 @@
-const CACHE_NAME = "attendance-cache-v1";
+const CACHE_NAME = "attendance-cache-v2";
 const ASSETS = [
   "./index.html",
   "./admin.html",
   "./css/style.css",
   "./css/admin.css",
   "./js/firebase-config.js",
+  "./js/i18n.js",
   "./js/app.js",
   "./js/admin.js",
   "./js/reports.js",
@@ -28,21 +29,24 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first for our own files, so deploys always show immediately.
+// Only falls back to the cached copy when the network request fails (offline).
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
-  // Never cache Firebase/network API calls — only cache our own static files
   if (url.includes("firestore.googleapis.com") || url.includes("identitytoolkit") || url.includes("googleapis.com")) {
     return;
   }
+  if (event.request.method !== "GET") return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((res) => {
-        if (event.request.method === "GET" && res.ok && url.startsWith(self.location.origin)) {
+    fetch(event.request)
+      .then((res) => {
+        if (res.ok && url.startsWith(self.location.origin)) {
           const resClone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
         }
         return res;
-      }).catch(() => cached);
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
