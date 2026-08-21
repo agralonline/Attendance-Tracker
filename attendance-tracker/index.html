@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Staff Check-In</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14161a">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Staff Check-In</h1>
+  <p id="offlineNote" class="hidden" style="color:#b8860b;font-weight:600;">You're offline — this will sync once you're back online.</p>
+
+  <div id="pinScreen">
+    <p>Enter your PIN</p>
+    <div id="pinDots" class="pin-dots"></div>
+    <div class="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key" id="clearKey">Clear</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key" id="backKey">⌫</button>
+    </div>
+    <p id="pinError" class="error"></p>
+    <a href="admin.html" class="link">Admin login →</a>
+  </div>
+
+  <div id="actionScreen" class="hidden">
+    <div class="card">
+      <h2 id="welcomeName"></h2>
+      <p id="statusLine"></p>
+    </div>
+
+    <div id="mainActions">
+      <button id="checkInBtn" class="big-btn">Check In</button>
+      <button id="checkOutBtn" class="big-btn">Check Out</button>
+      <button id="leaveBtn" class="big-btn secondary">Mark Leave / Day Off</button>
+      <button id="myMonthBtn" class="big-btn outline">My Attendance This Month</button>
+    </div>
+
+    <div id="myMonthPanel" class="hidden card">
+      <h3>My attendance — <span id="myMonthLabel"></span></h3>
+      <div id="myMonthSummary" style="display:flex;gap:16px;margin-bottom:12px;font-size:0.85rem;color:#565b66;"></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;" id="myMonthTable">
+          <thead><tr style="text-align:left;color:#565b66;"><th>Date</th><th>In</th><th>Out</th><th>Hours</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button id="closeMyMonth" class="link-btn">Close</button>
+    </div>
+
+    <div id="timePicker" class="hidden card">
+      <h3>Select time</h3>
+      <div id="timeOptions" class="time-grid"></div>
+      <label style="margin-top:10px;">Or enter exact time</label>
+      <div style="display:flex;gap:8px;">
+        <input type="time" id="manualTimeInput" style="margin-bottom:0;">
+        <button id="manualTimeSubmit" class="big-btn" style="width:auto;margin-bottom:0;padding:13px 18px;">Set</button>
+      </div>
+      <button id="cancelTime" class="link-btn">Cancel</button>
+    </div>
+
+    <div id="leavePanel" class="hidden card">
+      <h3>Leave type</h3>
+      <select id="leaveType">
+        <option value="Sick">Sick</option>
+        <option value="Holiday">Holiday</option>
+        <option value="Off">Off</option>
+        <option value="Medical">Medical Leave</option>
+        <option value="Others">Others</option>
+      </select>
+      <textarea id="leaveNote" placeholder="Note (optional, required for Others)"></textarea>
+      <button id="submitLeave" class="big-btn">Submit</button>
+      <button id="cancelLeave" class="link-btn">Cancel</button>
+    </div>
+
+    <p id="actionMsg" class="msg"></p>
+    <button id="logoutBtn" class="link-btn">← Different employee</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  }
+  function updateOnlineStatus() {
+    document.getElementById('offlineNote').classList.toggle('hidden', navigator.onLine);
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+</script>
+</body>
+</html>
