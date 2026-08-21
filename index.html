@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>Staff Check-In</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14161a">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <div class="wrap">
   <h1>Staff Check-In</h1>
+  <p id="offlineNote" class="hidden" style="color:#b8860b;font-weight:600;">You're offline — this will sync once you're back online.</p>
 
   <div id="pinScreen">
     <p>Enter your PIN</p>
@@ -33,8 +39,10 @@
   </div>
 
   <div id="actionScreen" class="hidden">
-    <h2 id="welcomeName"></h2>
-    <p id="statusLine"></p>
+    <div class="card">
+      <h2 id="welcomeName"></h2>
+      <p id="statusLine"></p>
+    </div>
 
     <div id="mainActions">
       <button id="checkInBtn" class="big-btn">Check In</button>
@@ -42,14 +50,14 @@
       <button id="leaveBtn" class="big-btn secondary">Mark Leave / Day Off</button>
     </div>
 
-    <div id="timePicker" class="hidden">
-      <p>Select time</p>
+    <div id="timePicker" class="hidden card">
+      <h3>Select time</h3>
       <div id="timeOptions" class="time-grid"></div>
       <button id="cancelTime" class="link-btn">Cancel</button>
     </div>
 
-    <div id="leavePanel" class="hidden">
-      <p>Leave type</p>
+    <div id="leavePanel" class="hidden card">
+      <h3>Leave type</h3>
       <select id="leaveType">
         <option value="Sick">Sick</option>
         <option value="Holiday">Holiday</option>
@@ -72,5 +80,16 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  }
+  function updateOnlineStatus() {
+    document.getElementById('offlineNote').classList.toggle('hidden', navigator.onLine);
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+</script>
 </body>
 </html>
