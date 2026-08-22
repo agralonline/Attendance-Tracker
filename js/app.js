@@ -61,6 +61,8 @@ function showActionScreen() {
   document.getElementById('pinScreen').classList.add('hidden');
   document.getElementById('actionScreen').classList.remove('hidden');
   document.getElementById('welcomeName').textContent = t('hi_name', { name: currentEmployee.name });
+  const initials = currentEmployee.name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('empAvatar').textContent = initials;
   refreshStatus();
 }
 
@@ -77,7 +79,7 @@ function refreshStatus() {
     if (data.leave) {
       statusLine.textContent = t('marked_leave', { type: data.leave.type });
       checkInBtn.classList.remove('hidden');
-      checkInBtn.textContent = t('actually_check_in');
+      checkInBtn.querySelector('span').textContent = t('actually_check_in');
       checkOutBtn.classList.add('hidden');
     } else if (last && !last.out) {
       statusLine.textContent = t('checked_in_at', { time: last.in });
@@ -86,7 +88,7 @@ function refreshStatus() {
     } else {
       statusLine.textContent = entries.length ? t('last_session_ended', { time: last.out }) : t('not_checked_in');
       checkInBtn.classList.remove('hidden');
-      checkInBtn.textContent = t('check_in');
+      checkInBtn.querySelector('span').textContent = t('check_in');
       checkOutBtn.classList.add('hidden');
     }
   });
@@ -101,10 +103,15 @@ function buildTimeOptions() {
   const grid = document.getElementById('timeOptions');
   grid.innerHTML = "";
   const now = new Date();
+  // round current time down to nearest 5 minutes for clean intervals
+  const roundedMinutes = Math.round(now.getMinutes() / 5) * 5;
+  const base = new Date(now);
+  base.setMinutes(roundedMinutes, 0, 0);
+
   const options = [];
   options.push({ label: "Now (" + nowHHMM() + ")", value: nowHHMM() });
-  [-15, -10, -5, 5, 10, 15].forEach(offset => {
-    const d = new Date(now.getTime() + offset * 60000);
+  [-10, -5, 5, 10, 15, 20].forEach(offset => {
+    const d = new Date(base.getTime() + offset * 60000);
     const label = String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0');
     options.push({ label, value: label });
   });
